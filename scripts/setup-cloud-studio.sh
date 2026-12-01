@@ -126,23 +126,28 @@ else
   if [ -z "${YUE2_DEB:-}" ]; then
     # The engine has to speak the protocol this source speaks: the release tag
     # is the studio's own version, and a newer package's engine may ask for
-    # fields this build never sends. YUE2_VERSION overrides; "latest" takes
-    # whatever the releases page calls latest.
-    version="${YUE2_VERSION:-$(node -p "require('$repo/desktop/src-tauri/tauri.conf.json').version" 2>/dev/null || echo 4.0.0)}"
-    if [ "$version" = "latest" ]; then
-      api="https://api.github.com/repos/timoncool/YuE2-Studio/releases/latest"
-    else
-      api="https://api.github.com/repos/timoncool/YuE2-Studio/releases/tags/v$version"
-    fi
-    say "engine: fetching the Linux package for v$version"
-    # The assets are named `YuE2-Studio-<version>-linux-amd64.deb`: a hyphen
-    # before amd64, not an underscore. Matching `_amd64.deb` found nothing and
-    # the script stopped before it had ever downloaded a package.
-    url="$(curl -sSfL "$api" | grep -o 'https://[^"]*-amd64\.deb' | head -1)"
-    [ -n "$url" ] || die "no linux-amd64 .deb in the v$version release; check https://github.com/timoncool/YuE2-Studio/releases, or download one and set YUE2_DEB to its path"
+    # fields this build never sends. YUE2_VERSION overrides.
+    version="${YUE2_VERSION:-$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$repo/desktop/src-tauri/tauri.conf.json" | head -1)}"
+    [ -n "$version" ] || version="4.0.0"
+    # Built from the version, not looked up through the API: an unauthenticated
+    # caller gets 60 API requests an hour, and a machine that had already set
+    # up a few times got an empty answer, took it for "no such asset" and left
+    # the engine out without failing. The releases name their assets
+    # `YuE2-Studio-<version>-linux-amd64.deb`, so the address is known.
+    url="https://github.com/timoncool/YuE2-Studio/releases/download/v${version}/YuE2-Studio-${version}-linux-amd64.deb"
     YUE2_DEB="$root/$(basename "$url")"
-    say "engine: downloading $(basename "$url")"
-    curl -# -fL -o "$YUE2_DEB" "$url"
+    say "engine: downloading v$version"
+    say "         $url"
+    # -C - resumes, so a dropped connection 400 MB in is not lost
+    curl -# -fL -C - --retry 3 --retry-delay 2 -o "$YUE2_DEB" "$url" || true
+    if [ ! -s "$YUE2_DEB" ]; then
+      say "engine: the download brought nothing; asking the releases API for the asset"
+      api="https://api.github.com/repos/timoncool/YuE2-Studio/releases/tags/v$version"
+      url="$(curl -sSL "$api" | grep -o 'https://[^"]*-amd64\.deb' | head -1)"
+      [ -n "$url" ] || die "no linux-amd64 .deb for v$version; check https://github.com/timoncool/YuE2-Studio/releases, or download one and set YUE2_DEB to its path"
+      YUE2_DEB="$root/$(basename "$url")"
+      curl -# -fL -C - --retry 3 -o "$YUE2_DEB" "$url"
+    fi
   fi
   [ -f "$YUE2_DEB" ] || die "$YUE2_DEB is not a file"
   say "engine: unpacking $(basename "$YUE2_DEB")"
