@@ -1776,7 +1776,7 @@ export const en = {
     engineAddressLabel: 'Engine address',
     engineAddressRemote: 'another computer',
     engineAddressLocal: 'this computer',
-    engineAddressFromEnv: 'The address comes from YUE_ENGINE_BASE_URL, which wins over this setting until it is unset.',
+    engineAddressFromEnv: 'The address comes from YUE_ENGINE_BASE_URL and is not this computer\'s own engine. Once one is saved here, the saved one is what is used.',
     engineAddressBlankHint: 'Leave it empty to use the engine on this computer ({local}).',
     engineAddressTest: 'Test',
     engineAddressSave: 'Use it',

@@ -1771,7 +1771,7 @@ export const ko = {
     engineAddressLabel: '엔진 주소',
     engineAddressRemote: '다른 컴퓨터',
     engineAddressLocal: '이 컴퓨터',
-    engineAddressFromEnv: '주소가 환경 변수 YUE_ENGINE_BASE_URL 에서 왔습니다. 그것이 해제될 때까지 이 설정보다 우선합니다.',
+    engineAddressFromEnv: '주소가 환경 변수 YUE_ENGINE_BASE_URL 에서 왔으며, 이 컴퓨터 자체의 엔진이 아닙니다. 여기서 저장하면 저장한 값이 사용됩니다.',
     engineAddressBlankHint: '비워 두면 이 컴퓨터의 엔진을 씁니다({local}).',
     engineAddressTest: '테스트',
     engineAddressSave: '이것 사용',

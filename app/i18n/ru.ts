@@ -1775,7 +1775,7 @@ export const ru = {
     engineAddressLabel: 'Адрес движка',
     engineAddressRemote: 'другой компьютер',
     engineAddressLocal: 'этот компьютер',
-    engineAddressFromEnv: 'Адрес взят из YUE_ENGINE_BASE_URL; пока она задана, она важнее этой настройки.',
+    engineAddressFromEnv: 'Адрес взят из YUE_ENGINE_BASE_URL и указывает не на движок этого компьютера. Сохранённый здесь адрес важнее.',
     engineAddressBlankHint: 'Оставьте пустым, чтобы использовать движок на этом компьютере ({local}).',
     engineAddressTest: 'Проверить',
     engineAddressSave: 'Использовать',

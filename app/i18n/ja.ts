@@ -1771,7 +1771,7 @@ export const ja = {
     engineAddressLabel: 'エンジンのアドレス',
     engineAddressRemote: '別のコンピューター',
     engineAddressLocal: 'このコンピューター',
-    engineAddressFromEnv: 'アドレスは環境変数 YUE_ENGINE_BASE_URL から来ています。それが解除されるまでこの設定より優先されます。',
+    engineAddressFromEnv: 'アドレスは環境変数 YUE_ENGINE_BASE_URL から来ており、このコンピューター自身のエンジンではありません。ここで保存すると、保存した方が使われます。',
     engineAddressBlankHint: '空欄ならこのコンピューターのエンジンを使います（{local}）。',
     engineAddressTest: 'テスト',
     engineAddressSave: 'これを使う',

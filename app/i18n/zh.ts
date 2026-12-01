@@ -1771,7 +1771,7 @@ export const zh = {
     engineAddressLabel: '引擎地址',
     engineAddressRemote: '另一台电脑',
     engineAddressLocal: '这台电脑',
-    engineAddressFromEnv: '地址来自环境变量 YUE_ENGINE_BASE_URL，在它被取消之前优先于这里的设置。',
+    engineAddressFromEnv: '地址来自环境变量 YUE_ENGINE_BASE_URL（指的不是这台电脑自己的引擎）。保存一个地址后，以保存的为准。',
     engineAddressBlankHint: '留空则使用这台电脑上的引擎（{local}）。',
     engineAddressTest: '测试',
     engineAddressSave: '使用它',

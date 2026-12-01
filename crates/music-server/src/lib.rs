@@ -5546,16 +5546,22 @@ async fn engine_address_status(State(state): State<AppState>) -> Json<Value> {
     let saved = state.engine_address.read().await.clone();
     let live = state.music_server.base_url().to_owned();
     let here = format!("http://127.0.0.1:{}", music_engine::yue_server::engine_port());
+    // The desktop shell always sets `YUE_ENGINE_BASE_URL` to this computer's own
+    // engine, so "the variable is set" says nothing about where the address came
+    // from: only a value that differs from this computer's came from outside.
+    let from_environment = env::var("YUE_ENGINE_BASE_URL").ok().map(|value| value.trim_end_matches('/').to_owned()).filter(|value| *value != here);
     Json(serde_json::json!({
         // what is in effect now, and what the next start will use
         "url": live,
         "saved": saved,
         "remote": engine_is_remote(&live),
         "localDefault": here,
-        // where the value came from, so a page can say why clearing it does not stick
+        // Where the address came from. A saved one wins over the variable -
+        // otherwise the panel could never be used in the desktop window, whose
+        // shell sets the variable to its own engine on every start.
         "source": if saved.is_some() {
             "settings"
-        } else if env::var_os("YUE_ENGINE_BASE_URL").is_some() {
+        } else if from_environment.is_some() {
             "environment"
         } else {
             "default"
