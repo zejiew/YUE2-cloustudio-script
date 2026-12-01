@@ -29,8 +29,28 @@ export YUE_NETWORK_ACCESS="${YUE_NETWORK_ACCESS:-on}"
 say() { printf '[..] %s\n' "$*"; }
 die() { printf '[ERROR] %s\n' "$*" >&2; exit 1; }
 
-[ -x "$root/music-server" ] || die "$root/music-server is not there: run the package step of setup-cloud-studio.sh first"
-[ -f "$YUE_FRONTEND_DIST/index.html" ] || die "$YUE_FRONTEND_DIST has no index.html: build the page (npm --prefix app run build) or point YUE_FRONTEND_DIST at a build"
+if [ ! -x "$root/music-server" ]; then
+  cat >&2 <<EOF
+[ERROR] $root/music-server 不存在 —— 服务还没构建。
+
+这说明 setup 那一步没跑，或者跑到一半失败了。三种处理：
+
+  1. 先跑安装（推荐）：
+       bash scripts/setup-cloud-studio.sh
+
+  2. 只差服务这一环（前端和引擎已经好了）：
+       cargo build --release -p music-server
+       cp target/release/music-server $root/music-server
+       chmod +x $root/music-server
+
+  3. 换个位置放的（构建产物在别处）：
+       YUE2_ROOT=<那个目录> bash scripts/run-cloud-backend.sh
+
+当前在找的是：$root/music-server
+EOF
+  exit 1
+fi
+[ -f "$YUE_FRONTEND_DIST/index.html" ] || die "$YUE_FRONTEND_DIST 里没有 index.html：先构建前端（npm --prefix app run build），或把 YUE_FRONTEND_DIST 指到一个构建好的目录"
 
 # The engine: named, or found where the package put it.
 if [ -z "${YUE_ENGINE_ROOT:-}" ]; then

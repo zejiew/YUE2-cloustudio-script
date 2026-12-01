@@ -81,22 +81,50 @@ if [ -x "$engine_dir/yue-server" ]; then
   say "engine: already at $engine_dir"
 else
   if [ -z "${YUE2_DEB:-}" ]; then
-    say "engine: fetching the Linux package from GitHub releases"
-    url="$(curl -sSfL https://api.github.com/repos/timoncool/YuE2-Studio/releases/latest \
-      | grep -o 'https://[^"]*_amd64\.deb' | head -1)"
-    [ -n "$url" ] || die "no .deb in the latest release; download one and set YUE2_DEB to its path"
+    # The engine has to speak the protocol this source speaks: the release tag
+    # is the studio's own version, and a newer package's engine may ask for
+    # fields this build never sends. YUE2_VERSION overrides; "latest" takes
+    # whatever the releases page calls latest.
+    version="${YUE2_VERSION:-$(node -p "require('$repo/desktop/src-tauri/tauri.conf.json').version" 2>/dev/null || echo 4.0.0)}"
+    if [ "$version" = "latest" ]; then
+      api="https://api.github.com/repos/timoncool/YuE2-Studio/releases/latest"
+    else
+      api="https://api.github.com/repos/timoncool/YuE2-Studio/releases/tags/v$version"
+    fi
+    say "engine: fetching the Linux package for v$version"
+    # The assets are named `YuE2-Studio-<version>-linux-amd64.deb`: a hyphen
+    # before amd64, not an underscore. Matching `_amd64.deb` found nothing and
+    # the script stopped before it had ever downloaded a package.
+    url="$(curl -sSfL "$api" | grep -o 'https://[^"]*-amd64\.deb' | head -1)"
+    [ -n "$url" ] || die "no linux-amd64 .deb in the v$version release; check https://github.com/timoncool/YuE2-Studio/releases, or download one and set YUE2_DEB to its path"
     YUE2_DEB="$root/$(basename "$url")"
-    curl -sSfL -o "$YUE2_DEB" "$url"
+    say "engine: downloading $(basename "$url")"
+    curl -# -fL -o "$YUE2_DEB" "$url"
   fi
   [ -f "$YUE2_DEB" ] || die "$YUE2_DEB is not a file"
   say "engine: unpacking $(basename "$YUE2_DEB")"
   rm -rf "$root/unpacked"
-  dpkg-deb -x "$YUE2_DEB" "$root/unpacked"
+  mkdir -p "$root/unpacked"
+  # `dpkg-deb` comes with Debian's dpkg, which a slim container may not have;
+  # `ar` and `tar` are enough to take the same bytes out of a .deb.
+  if command -v dpkg-deb >/dev/null 2>&1; then
+    dpkg-deb -x "$YUE2_DEB" "$root/unpacked"
+  else
+    ( cd "$root" && ar x "$YUE2_DEB" )
+    data="$(ls "$root"/data.tar.* 2>/dev/null | head -1)"
+    [ -n "$data" ] || die "the package holds no data.tar; unpack $(basename "$YUE2_DEB") by hand"
+    tar -xf "$data" -C "$root/unpacked"
+    rm -f "$root"/data.tar.*
+  fi
   found=""
-  for guess in "$root/unpacked/usr/lib/YuE2 Studio/resources/yue2-cpp" "$root/unpacked/opt/"*/resources/yue2-cpp; do
+  for guess in "$root/unpacked/usr/lib/YuE2 Studio/resources/yue2-cpp" "$root/unpacked/usr/lib/"*/resources/yue2-cpp "$root/unpacked/opt/"*/resources/yue2-cpp; do
     if [ -x "$guess/yue-server" ]; then found="$guess"; break; fi
   done
-  [ -n "$found" ] || die "the package carries no yue-server; look in $root/unpacked/usr/lib"
+  if [ -z "$found" ]; then
+    say "engine: not at the usual place; looking for yue-server"
+    found="$(dirname "$(find "$root/unpacked" -name yue-server -type f -print -quit 2>/dev/null)")"
+  fi
+  [ -n "$found" ] && [ -x "$found/yue-server" ] || die "the package carries no yue-server; look under $root/unpacked"
   cp -a "$found" "$engine_dir"
   say "engine: $engine_dir/yue-server"
 fi
