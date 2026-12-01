@@ -48,6 +48,12 @@ if ! command -v cargo >/dev/null 2>&1; then
   # shellcheck disable=SC1091
   . "$HOME/.cargo/env"
 fi
+# `rust-toolchain.toml` names a channel, and rustup obeys it over the default.
+# The file used to pin `stable-x86_64-pc-windows-msvc`, which is not a channel
+# on Linux at all: cargo stopped with "target triple in channel name". The file
+# says plain "stable" now, and this export keeps an older checkout working too -
+# the same override upstream's Linux build uses.
+export RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-stable}"
 if ! command -v node >/dev/null 2>&1; then
   say "node 22"
   version="$(curl -s https://nodejs.org/dist/latest-v22.x/ | grep -o 'node-v22[0-9.]*-linux-x64.tar.xz' | head -1)"

@@ -1,3 +1,8 @@
 [toolchain]
-channel = "stable-x86_64-pc-windows-msvc"
+# "stable", not "stable-x86_64-pc-windows-msvc": a channel that names a target
+# triple is a channel only on that platform, and this source is built on Linux
+# for the cloud deployment. Bare "stable" resolves to the host's own triple -
+# x86_64-pc-windows-msvc on Windows, x86_64-unknown-linux-gnu on Linux - so both
+# build the same way, from one file.
+channel = "stable"
 components = ["rustfmt", "clippy"]
